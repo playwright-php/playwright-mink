@@ -8,4 +8,4 @@
 
 ### Fixed
 - `selectOption()` on a multiple select keeps a pre-selected disabled option instead of timing out
-- Failed basic auth shows the 401 page instead of a browser login prompt in full Chromium (#13)
+- `visit()` shows the 401 page instead of failing with `net::ERR_INVALID_AUTH_CREDENTIALS` on full Chromium (`channel`, `executablePath` or headed) (#13)
