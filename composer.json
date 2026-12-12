@@ -32,7 +32,8 @@
     },
     "require-dev": {
         "mink/driver-testsuite": "dev-master",
-        "phpunit/phpunit": "^8.5.22 || ^9.5.11"
+        "phpunit/phpunit": "^8.5.22 || ^9.5.11",
+        "symfony/css-selector": "^4.4.24 || ^5.2.9 || ^6.0 || ^7.0 || ^8.0"
     },
     "autoload": {
         "psr-4": {
