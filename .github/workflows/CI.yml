@@ -53,6 +53,10 @@ jobs:
           - php: '8.6'
             browser: 'chromium'
             channel: 'chromium'
+          # Firefox once, on the highest configuration.
+          - php: '8.6'
+            browser: 'firefox'
+            channel: ''
 
     env:
       PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
@@ -97,17 +101,17 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /var/cache/playwright-apt/*.deb
-          key: playwright-apt-${{ runner.os }}-${{ steps.apt.outputs.image }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
+          key: playwright-apt-${{ runner.os }}-${{ matrix.browser }}-${{ steps.apt.outputs.image }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
           restore-keys: |
-            playwright-apt-${{ runner.os }}-${{ steps.apt.outputs.image }}-
-            playwright-apt-${{ runner.os }}-
+            playwright-apt-${{ runner.os }}-${{ matrix.browser }}-${{ steps.apt.outputs.image }}-
+            playwright-apt-${{ runner.os }}-${{ matrix.browser }}-
 
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: ms-playwright-${{ runner.os }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
-          restore-keys: ms-playwright-${{ runner.os }}-
+          key: ms-playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
+          restore-keys: ms-playwright-${{ runner.os }}-${{ matrix.browser }}-
 
       - name: Install Playwright (browser + system deps)
         timeout-minutes: 15
