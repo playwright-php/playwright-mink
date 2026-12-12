@@ -692,7 +692,7 @@ final class PlaywrightDriver extends CoreDriver
 
     public function keyPress(string $xpath, $char, ?string $modifier = null): void
     {
-        $key = is_int($char) ? chr($char) : (string) $char;
+        $key = $this->charToKey($char);
         $code = is_int($char) ? $char : (1 === strlen($key) ? ord($key) : 0);
         $modKey = $this->getModifierKey($modifier);
 
@@ -716,7 +716,7 @@ final class PlaywrightDriver extends CoreDriver
 
     public function keyDown(string $xpath, $char, ?string $modifier = null): void
     {
-        $key = is_int($char) ? chr($char) : (string) $char;
+        $key = $this->charToKey($char);
         $modKey = $this->getModifierKey($modifier);
 
         $this->safe(function () use ($xpath, $key, $modKey): void {
@@ -737,7 +737,7 @@ final class PlaywrightDriver extends CoreDriver
 
     public function keyUp(string $xpath, $char, ?string $modifier = null): void
     {
-        $key = is_int($char) ? chr($char) : (string) $char;
+        $key = $this->charToKey($char);
         $code = is_int($char) ? $char : (1 === strlen($key) ? ord($key) : 0);
         $modKey = $this->getModifierKey($modifier);
 
@@ -875,6 +875,22 @@ final class PlaywrightDriver extends CoreDriver
         }
 
         return $merged;
+    }
+
+    /**
+     * Mink passes a key either as a character or as its code.
+     */
+    private function charToKey(int|string $char): string
+    {
+        if (\is_string($char)) {
+            return $char;
+        }
+
+        if ($char < 0 || $char > 255) {
+            throw new DriverException(\sprintf('Key code %d is out of range, expected 0 to 255.', $char));
+        }
+
+        return \chr($char);
     }
 
     private function locator(string $xpath): LocatorInterface
