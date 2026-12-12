@@ -572,11 +572,7 @@ final class PlaywrightDriver extends CoreDriver
 
             if ('select' === $tag) {
                 if ($multiple) {
-                    // For multi-select, need to get existing values and append the new one
-                    $currentValues = $this->getValue($xpath);
-                    $existing = is_array($currentValues) ? $currentValues : [];
-                    $newValues = array_values(array_unique([...$existing, $value]));
-                    $element->selectOption($newValues);
+                    $this->addSelectOption($element, $value);
                 } else {
                     try {
                         $element->selectOption(['value' => $value]);
@@ -990,6 +986,33 @@ final class PlaywrightDriver extends CoreDriver
                 $element->selectOption(['label' => $value]);
             }
         });
+    }
+
+    /**
+     * Add an option to the selection of a multiple select, keeping the options
+     * already selected, disabled ones included, as a browser does on ctrl+click.
+     * Playwright's selectOption() replaces the whole selection and refuses
+     * disabled options, so a pre-selected disabled option cannot be passed back.
+     */
+    private function addSelectOption(LocatorInterface $element, string $value): void
+    {
+        $element->evaluate('(select, value) => {
+            if (select.disabled) {
+                throw new Error("The select is disabled");
+            }
+            const options = Array.from(select.options);
+            const label = (o) => o.label.trim().replace(/\s+/g, " ");
+            const option = options.find(o => o.value === value) ?? options.find(o => label(o) === value);
+            if (!option) {
+                throw new Error(`Option "${value}" not found`);
+            }
+            if (option.disabled || (option.parentElement instanceof HTMLOptGroupElement && option.parentElement.disabled)) {
+                throw new Error(`Option "${value}" is disabled`);
+            }
+            option.selected = true;
+            select.dispatchEvent(new Event("input", { bubbles: true }));
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        }', $value);
     }
 
     private function setRadioValue(LocatorInterface $element, string $value): void
