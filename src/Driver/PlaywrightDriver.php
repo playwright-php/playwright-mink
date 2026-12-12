@@ -872,10 +872,11 @@ final class PlaywrightDriver extends CoreDriver
             $password = $this->basicAuth['password'];
             $token = base64_encode($username.':'.$password);
             $merged['Authorization'] = 'Basic '.$token;
-        } elseif (\is_string($user = parse_url($url, \PHP_URL_USER))) {
+        } elseif ('firefox' === $this->browserType && \is_string($user = parse_url($url, \PHP_URL_USER))) {
             // Firefox no longer answers a challenge with the credentials of the URL
             // (http://user:password@host/) once the request headers are overridden, so they
-            // are sent here, the way setBasicAuth() sends its own.
+            // are sent here, the way setBasicAuth() sends its own. Chromium and WebKit keep
+            // answering the challenge themselves, Digest included, and are left alone.
             $password = parse_url($url, \PHP_URL_PASS);
             $password = \is_string($password) ? $password : '';
             $merged['Authorization'] = 'Basic '.base64_encode(rawurldecode($user).':'.rawurldecode($password));

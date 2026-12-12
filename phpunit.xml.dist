@@ -18,6 +18,7 @@
             <file>tests/Driver/AttachFileRelativePathTest.php</file>
             <file>tests/Driver/KeyCodeRangeTest.php</file>
             <file>tests/Driver/ContextHttpCredentialsTest.php</file>
+            <file>tests/Driver/UrlCredentialsTest.php</file>
         </testsuite>
     </testsuites>
     <filter>
