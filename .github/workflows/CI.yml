@@ -53,7 +53,7 @@ jobs:
       PLAYWRIGHT_HEADLESS: '1'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: PHP ${{ matrix.php }}
         uses: shivammathur/setup-php@v2
@@ -63,9 +63,9 @@ jobs:
           tools: composer
 
       - name: Node.js (for Playwright browsers)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Install PHP deps
         uses: ramsey/composer-install@v4
@@ -87,7 +87,7 @@ jobs:
           echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
 
       - name: Cache apt packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /var/cache/playwright-apt/*.deb
           key: playwright-apt-${{ runner.os }}-${{ steps.apt.outputs.image }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
@@ -96,7 +96,7 @@ jobs:
             playwright-apt-${{ runner.os }}-
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
@@ -154,7 +154,7 @@ jobs:
 
       - name: Upload Mink server log artifact
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mink-test-server-log-${{ matrix.php }}-${{ matrix.browser }}
           path: mink-test-server.log
