@@ -5,6 +5,7 @@
 ### Added
 - `executablePath` launch option (#10)
 - `channel` launch option (#9)
+- `connectOptions` to connect to a running browser (`wsEndpoint`: Playwright browser server, `cdpEndpoint`: CDP)
 
 ### Fixed
 - `selectOption()` on a multiple select keeps a pre-selected disabled option instead of timing out

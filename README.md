@@ -57,7 +57,8 @@ The constructor accepts:
 - `browserType`: `chromium`, `firefox`, or `webkit`;
 - `headless`: whether to run without a visible browser window;
 - `launchOptions`: browser launch options such as `slowMo` and `args`;
-- `contextOptions`: options passed to the Playwright browser context.
+- `contextOptions`: options passed to the Playwright browser context;
+- `connectOptions`: an endpoint to connect to an already running browser instead of launching one.
 
 ```php
 $driver = new PlaywrightDriver(
@@ -98,6 +99,25 @@ $driver = new PlaywrightDriver(
     ],
 );
 ```
+
+To use a browser that is already running, e.g. on another machine, give its
+endpoint in `connectOptions`: `wsEndpoint` for a Playwright browser server
+(`npx playwright launch-server`), or `cdpEndpoint` for a Chromium-based browser
+started with `--remote-debugging-port`. The other keys are passed to
+Playwright's `connect()` or `connectOverCDP()`, and launch options don't apply.
+Stopping the driver closes its pages and disconnects; the browser keeps running.
+
+```php
+$driver = new PlaywrightDriver(
+    connectOptions: [
+        'wsEndpoint' => 'ws://192.168.0.10:3000/chromium',
+    ],
+);
+```
+
+A browser connected over CDP doesn't get the switches Playwright starts its own
+Chromium with. Start it with at least `--disable-back-forward-cache`, as
+otherwise `back()` and `forward()` can wait for a page load that never happens.
 
 ## Documentation
 

@@ -69,11 +69,25 @@ final class Config extends AbstractConfig
         /** @var array<string, mixed> $context */
         $context = isset($params['context']) && is_array($params['context']) ? $params['context'] : [];
 
+        /** @var array<string, mixed> $connect */
+        $connect = isset($params['connect']) && is_array($params['connect']) ? $params['connect'] : [];
+
+        $wsEndpoint = getenv('PLAYWRIGHT_WS_ENDPOINT');
+        if (false !== $wsEndpoint && '' !== $wsEndpoint && !isset($connect['wsEndpoint'])) {
+            $connect['wsEndpoint'] = $wsEndpoint;
+        }
+
+        $cdpEndpoint = getenv('PLAYWRIGHT_CDP_ENDPOINT');
+        if (false !== $cdpEndpoint && '' !== $cdpEndpoint && !isset($connect['cdpEndpoint'])) {
+            $connect['cdpEndpoint'] = $cdpEndpoint;
+        }
+
         return new PlaywrightDriver(
             browserType: $browser,
             headless: $headless,
             launchOptions: $launch,
             contextOptions: $context,
+            connectOptions: $connect,
         );
     }
 

@@ -17,6 +17,7 @@ namespace Playwright\Mink\Driver;
 use Behat\Mink\Driver\CoreDriver;
 use Behat\Mink\Exception\DriverException;
 use Behat\Mink\KeyModifier;
+use Playwright\Browser\BrowserBuilder;
 use Playwright\Browser\BrowserContextInterface;
 use Playwright\Browser\BrowserInterface;
 use Playwright\Frame\FrameLocatorInterface;
@@ -70,12 +71,16 @@ final class PlaywrightDriver extends CoreDriver
     /**
      * @param array<string, mixed> $launchOptions
      * @param array<string, mixed> $contextOptions
+     * @param array<string, mixed> $connectOptions `wsEndpoint` (a Playwright browser server) or `cdpEndpoint` (a
+     *                                             Chromium-based browser) to connect to an already running browser
+     *                                             instead of launching one, plus Playwright's options for connecting
      */
     public function __construct(
         private readonly string $browserType = 'chromium',
         private readonly bool $headless = true,
         private readonly array $launchOptions = [],
         private readonly array $contextOptions = [],
+        private readonly array $connectOptions = [],
     ) {
     }
 
@@ -111,7 +116,7 @@ final class PlaywrightDriver extends CoreDriver
                 $builder = $builder->withChannel($this->launchOptions['channel']);
             }
 
-            $this->browser = $builder->launch();
+            $this->browser = $this->connectOrLaunch($builder);
 
             $contextOptions = $this->buildContextOptions();
             $this->context = $this->browser->newContext($contextOptions);
@@ -128,6 +133,36 @@ final class PlaywrightDriver extends CoreDriver
         } catch (\Throwable $e) {
             throw new DriverException('Unable to start Playwright driver: '.$e->getMessage(), 0, $e);
         }
+    }
+
+    private function connectOrLaunch(BrowserBuilder $builder): BrowserInterface
+    {
+        $options = $this->connectOptions;
+        $wsEndpoint = $options['wsEndpoint'] ?? null;
+        $cdpEndpoint = $options['cdpEndpoint'] ?? null;
+        unset($options['wsEndpoint'], $options['cdpEndpoint']);
+
+        if (null !== $wsEndpoint && null !== $cdpEndpoint) {
+            throw new \InvalidArgumentException('Connect options can have "wsEndpoint" or "cdpEndpoint", not both.');
+        }
+
+        if (null !== $wsEndpoint) {
+            if (!is_string($wsEndpoint)) {
+                throw new \InvalidArgumentException('The "wsEndpoint" connect option must be a string.');
+            }
+
+            return $builder->connect($wsEndpoint, $options);
+        }
+
+        if (null !== $cdpEndpoint) {
+            if (!is_string($cdpEndpoint)) {
+                throw new \InvalidArgumentException('The "cdpEndpoint" connect option must be a string.');
+            }
+
+            return $builder->connectOverCDP($cdpEndpoint, $options);
+        }
+
+        return $builder->launch();
     }
 
     public function isStarted(): bool

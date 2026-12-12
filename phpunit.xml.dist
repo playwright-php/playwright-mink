@@ -9,6 +9,8 @@
         <!--<env name="PLAYWRIGHT_CHANNEL" value="chromium"/>-->
         <!--<env name="PLAYWRIGHT_EXECUTABLE_PATH" value="/path/to/chromium"/>-->
         <!--<env name="PLAYWRIGHT_ARGS" value='["first argument", "second argument"]'/>-->
+        <!--<env name="PLAYWRIGHT_WS_ENDPOINT" value="ws://192.168.0.10:3000/chromium"/>-->
+        <!--<env name="PLAYWRIGHT_CDP_ENDPOINT" value="http://192.168.0.10:9222"/>-->
     </php>
     <testsuites>
         <testsuite name="Functional tests">
@@ -19,6 +21,7 @@
             <file>tests/Driver/KeyCodeRangeTest.php</file>
             <file>tests/Driver/ContextHttpCredentialsTest.php</file>
             <file>tests/Driver/UrlCredentialsTest.php</file>
+            <file>tests/Driver/ConnectTest.php</file>
         </testsuite>
     </testsuites>
     <filter>
