@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,17 +29,18 @@ jobs:
       # php-version: '8.4'
       # phpstan-args: 'analyse --no-progress --memory-limit=-1'
 
-
+  # Every test drives a browser, so there is no Tests.yml job. The shared E2E.yml cannot
+  # start the Mink test server, so this job follows its steps and adds the server.
   tests:
     name: Tests (PHP ${{ matrix.php }} • ${{ matrix.browser }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        # The lowest PHP runs the lowest dependencies, the highest PHP the highest ones.
         php: [
-          #'8.2', 
-          '8.3', 
-          '8.4'
+          '8.2',
+          '8.6'
         ]
         browser: [
           'chromium', 
@@ -61,30 +62,58 @@ jobs:
           coverage: none
           tools: composer
 
-      - name: Composer cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.composer/cache
-          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
-          restore-keys: composer-${{ runner.os }}-
-
-      - name: Install PHP deps
-        run: composer install --no-interaction --prefer-dist --no-progress
-
       - name: Node.js (for Playwright browsers)
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
+      - name: Install PHP deps
+        uses: ramsey/composer-install@v4
+        with:
+          dependency-versions: ${{ matrix.php == '8.2' && 'lowest' || 'highest' }}
+          composer-options: --prefer-dist
+
+      # Playwright installs the system libraries of the browsers with apt. Keeping the
+      # downloaded packages spares the Ubuntu mirror, which is sometimes slow enough
+      # to stall the install for more than 5 minutes.
+      - name: Keep downloaded apt packages
+        id: apt
+        run: |
+          sudo mkdir -p /var/cache/playwright-apt/partial
+          sudo chown "$USER" /var/cache/playwright-apt
+          sudo chown _apt /var/cache/playwright-apt/partial
+          printf '%s\n' 'Dir::Cache::Archives "/var/cache/playwright-apt/";' 'APT::Keep-Downloaded-Packages "true";' \
+            | sudo tee /etc/apt/apt.conf.d/90-playwright-cache > /dev/null
+          echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Cache apt packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/playwright-apt/*.deb
+          key: playwright-apt-${{ runner.os }}-${{ steps.apt.outputs.image }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
+          restore-keys: |
+            playwright-apt-${{ runner.os }}-${{ steps.apt.outputs.image }}-
+            playwright-apt-${{ runner.os }}-
+
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ms-playwright-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          key: ms-playwright-${{ runner.os }}-${{ hashFiles('vendor/playwright-php/playwright/bin/package.json') }}
           restore-keys: ms-playwright-${{ runner.os }}-
 
-      - name: Install Playwright (browsers + system deps)
-        run: vendor/bin/playwright-install --with-deps
+      - name: Install Playwright (browser + system deps)
+        timeout-minutes: 15
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          for attempt in 1 2 3; do
+            if timeout 300 php vendor/bin/playwright-install "$BROWSER" --with-deps; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed or timed out after 5 minutes, retrying."
+          done
+          exit 1
 
       - name: Start Mink test server
         run: vendor/bin/mink-test-server > mink-test-server.log 2>&1 &
@@ -103,7 +132,7 @@ jobs:
 
       - name: Wait for Mink test server to be ready
         run: |
-          for i in {1..60}; do
+          for _ in {1..60}; do
             if curl -fsS http://127.0.0.1:8002/ >/dev/null || curl -fsS http://localhost:8002/ >/dev/null; then
               echo "Mink test server is up"; exit 0;
             fi
@@ -113,7 +142,9 @@ jobs:
         shell: bash
 
       - name: PHPUnit (Mink driver testsuite)
-        run: vendor/bin/phpunit --colors=always
+        run: |
+          vendor/bin/phpunit --version
+          vendor/bin/phpunit --colors=always
 
       - name: Show Mink server log on failure
         if: failure()
