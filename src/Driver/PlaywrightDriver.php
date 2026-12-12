@@ -849,8 +849,8 @@ final class PlaywrightDriver extends CoreDriver
             return;
         }
         $this->context->route('**/*', function (Route $route): void {
-            $reqHeaders = $route->request()->headers();
-            $headers = $this->buildStickyHeaders($reqHeaders);
+            $request = $route->request();
+            $headers = $this->buildStickyHeaders($request->headers(), $request->url());
             $route->continue(['headers' => $headers]);
         });
         $this->headerRoutingInstalled = true;
@@ -861,7 +861,7 @@ final class PlaywrightDriver extends CoreDriver
      *
      * @return array<string, string>
      */
-    private function buildStickyHeaders(array $requestHeaders): array
+    private function buildStickyHeaders(array $requestHeaders, string $url): array
     {
         $merged = $requestHeaders;
         foreach ($this->headers as $k => $v) {
@@ -872,6 +872,13 @@ final class PlaywrightDriver extends CoreDriver
             $password = $this->basicAuth['password'];
             $token = base64_encode($username.':'.$password);
             $merged['Authorization'] = 'Basic '.$token;
+        } elseif (\is_string($user = parse_url($url, \PHP_URL_USER))) {
+            // Firefox no longer answers a challenge with the credentials of the URL
+            // (http://user:password@host/) once the request headers are overridden, so they
+            // are sent here, the way setBasicAuth() sends its own.
+            $password = parse_url($url, \PHP_URL_PASS);
+            $password = \is_string($password) ? $password : '';
+            $merged['Authorization'] = 'Basic '.base64_encode(rawurldecode($user).':'.rawurldecode($password));
         }
 
         return $merged;
