@@ -20,6 +20,29 @@ test suite:
 Support is verified by `minkphp/driver-testsuite`, rather than by a separate list
 of methods maintained by hand.
 
+## Choosing a browser
+
+| Browser | Constructor option | What happens when the session stops |
+| --- | --- | --- |
+| Local Chromium build | `launchOptions: ['executablePath' => '/usr/bin/chromium']` | The driver closes the browser it launched. |
+| Full Chromium | `launchOptions: ['channel' => 'chromium']` | The driver closes the browser it launched. |
+| Playwright server | `connectOptions: ['wsEndpoint' => $endpoint]` | The driver disconnects and leaves the server's browser running. |
+| Chromium with remote debugging | `connectOptions: ['cdpEndpoint' => $endpoint]` | The driver disconnects and leaves the browser running. |
+
+When connecting to a running browser, match `browserType` to its engine.
+The driver creates a new context with your `contextOptions`. It cannot
+change the running browser's executable, channel or launch arguments.
+
+For CDP, start Chromium with `--disable-back-forward-cache` alongside
+`--remote-debugging-port`. Otherwise `back()` and `forward()` can wait for
+a page load that never happens.
+
+## Uploading files
+
+For `attachFile()`, relative paths start in PHP's working directory. Use
+`__DIR__.'/fixtures/report.pdf'` in a test that can run from different
+directories. A missing file raises `DriverException`.
+
 ## Known limitations
 
 ### jQuery UI drag and drop
@@ -37,10 +60,10 @@ window API expects the new window to be discoverable synchronously.
 
 ## Browser coverage
 
-The driver accepts `chromium`, `firefox`, and `webkit`. The repository CI
-currently runs the official driver test suite with Chromium on PHP 8.3 and 8.4.
-Firefox, WebKit, and PHP 8.2 are supported by the package constraints but are
-not part of the active CI matrix.
+The [CI workflow](../.github/workflows/CI.yml) runs the driver suite with
+Chromium's headless shell on PHP 8.2 and 8.6. PHP 8.6 also runs full Chromium
+and Firefox. You can run WebKit locally with
+`PLAYWRIGHT_BROWSER=webkit vendor/bin/phpunit`.
 
 ## Reporting a compatibility issue
 
