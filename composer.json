@@ -27,8 +27,8 @@
     "homepage": "https://playwright-php.dev/mink",
     "require": {
         "php": "^8.2",
-        "behat/mink": "^1.10",
-        "playwright-php/playwright": "^1.6"
+        "behat/mink": "^1.11",
+        "playwright-php/playwright": "^1.7"
     },
     "require-dev": {
         "mink/driver-testsuite": "dev-master",

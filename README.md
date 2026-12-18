@@ -18,7 +18,7 @@ in Chromium, Firefox, or WebKit through Playwright.
 
 ## Installation
 
-The driver requires PHP 8.2 or later, Mink 1.10 or later, and Playwright PHP 1.x.
+The driver requires PHP `^8.2`, Mink `^1.11` and Playwright PHP `^1.7`.
 
 ```bash
 composer require --dev playwright-php/playwright-mink
