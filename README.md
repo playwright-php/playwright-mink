@@ -27,10 +27,12 @@ vendor/bin/playwright-install --browsers
 
 ## Usage
 
-Create the driver, pass it to a Mink session, and use the regular Mink API:
+Pass the driver to a Mink session and use the regular Mink API.
 
 ```php
 <?php
+
+require __DIR__.'/vendor/autoload.php';
 
 use Behat\Mink\Session;
 use Playwright\Mink\Driver\PlaywrightDriver;
@@ -52,13 +54,11 @@ try {
 }
 ```
 
-The constructor accepts:
+## Configure a local browser
 
-- `browserType`: `chromium`, `firefox`, or `webkit`;
-- `headless`: whether to run without a visible browser window;
-- `launchOptions`: browser launch options such as `slowMo` and `args`;
-- `contextOptions`: options passed to the Playwright browser context;
-- `connectOptions`: an endpoint to connect to an already running browser instead of launching one.
+Choose `chromium` (the default), `firefox`, or `webkit` with `browserType`.
+Use `launchOptions` to configure the browser process and `contextOptions` to
+configure the session. This example opens a visible Firefox window.
 
 ```php
 $driver = new PlaywrightDriver(
@@ -74,9 +74,8 @@ $driver = new PlaywrightDriver(
 );
 ```
 
-`launchOptions` supports `slowMo`, `args`, `executablePath` and `channel`. An
-executable path launches a Chromium build that Playwright doesn't manage, such
-as one installed by the system package manager:
+`launchOptions` supports `slowMo`, `args`, `executablePath` and `channel`.
+Use `executablePath` to launch a browser installed by the system package manager.
 
 ```php
 $driver = new PlaywrightDriver(
@@ -87,9 +86,8 @@ $driver = new PlaywrightDriver(
 );
 ```
 
-A channel picks a browser build or an installed branded browser, such as full
-Chromium instead of the headless shell Playwright uses for headless runs by
-default:
+Use the `chromium` channel to run full Chromium headlessly. By default,
+Playwright uses the headless shell.
 
 ```php
 $driver = new PlaywrightDriver(
@@ -100,29 +98,30 @@ $driver = new PlaywrightDriver(
 );
 ```
 
-To use a browser that is already running, e.g. on another machine, give its
-endpoint in `connectOptions`: `wsEndpoint` for a Playwright browser server
-(`npx playwright launch-server`), or `cdpEndpoint` for a Chromium-based browser
-started with `--remote-debugging-port`. The other keys are passed to
-Playwright's `connect()` or `connectOverCDP()`, and launch options don't apply.
-Stopping the driver closes its pages and disconnects; the browser keeps running.
+To install full Chromium without the headless shell, run
+`vendor/bin/playwright-install chromium --no-shell` and use the channel above.
+
+## Connect to a running browser
+
+Pass one endpoint in `connectOptions`. Use the WebSocket URL printed by
+`npx playwright launch-server --browser chromium` for a Playwright server,
+or a debugging endpoint for Chromium started with `--remote-debugging-port`.
+The browser must be able to reach the application URL.
 
 ```php
-$driver = new PlaywrightDriver(
-    connectOptions: [
-        'wsEndpoint' => 'ws://192.168.0.10:3000/chromium',
-    ],
+$serverDriver = new PlaywrightDriver(
+    connectOptions: ['wsEndpoint' => 'ws://127.0.0.1:3000/chromium'],
+);
+
+$cdpDriver = new PlaywrightDriver(
+    connectOptions: ['cdpEndpoint' => 'http://127.0.0.1:9222'],
 );
 ```
 
-A browser connected over CDP doesn't get the switches Playwright starts its own
-Chromium with. Start it with at least `--disable-back-forward-cache`, as
-otherwise `back()` and `forward()` can wait for a page load that never happens.
-
-## Documentation
-
-See [Driver support](docs/driver-support.md) for the tested Mink surface and
-known limitations.
+The driver passes other connection options to Playwright's `connect()` or
+`connectOverCDP()`. Stopping the session leaves the remote browser running.
+See [driver support](docs/driver-support.md#choosing-a-browser) for CDP
+navigation, file upload paths and known limitations.
 
 ## Contributing
 
