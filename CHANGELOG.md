@@ -2,17 +2,29 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Added
-- `executablePath` launch option (#10)
-- `channel` launch option (#9)
-- `connectOptions` to connect to a running browser (`wsEndpoint`: Playwright browser server, `cdpEndpoint`: CDP)
+
+- Launch a specific browser executable with `launchOptions['executablePath']` (#10).
+- Select a browser channel with `launchOptions['channel']`, including `chromium` for full Chromium (#9).
+- Connect to a running Playwright server with `connectOptions['wsEndpoint']` or to Chromium over CDP with `connectOptions['cdpEndpoint']` (#19).
 
 ### Changed
-- Raise the `playwright-php/playwright` requirement to `^1.7`.
+
+- Raise the `playwright-php/playwright` requirement to `^1.7` (#20).
 
 ### Fixed
-- Require `behat/mink` `^1.11` because Mink 1.10 cannot load `PlaywrightDriver`.
-- `selectOption()` on a multiple select keeps a pre-selected disabled option instead of timing out
-- `visit()` shows the 401 page instead of failing with `net::ERR_INVALID_AUTH_CREDENTIALS` on full Chromium (`channel`, `executablePath` or headed) (#13)
-- `keyPress()`, `keyDown()` and `keyUp()` reject a key code outside 0 to 255 with a `DriverException` instead of passing it to `chr()`
-- `visit()` of a URL with credentials (`http://user:password@host/`) authenticates on Firefox when a request header or basic auth is set
+
+- Require `behat/mink` `^1.11` because Mink 1.10 cannot load `PlaywrightDriver` (#20).
+- `attachFile()` resolves relative paths from the PHP working directory and throws `DriverException` for missing files (#6).
+- `selectOption()` preserves disabled options already selected in a multiple select (#14).
+- `visit()` displays a 401 response in full Chromium when authentication fails (#13).
+- On Firefox, `visit()` uses credentials from the URL even after `setRequestHeader()`. Explicit `setBasicAuth()` credentials take precedence (#17).
+- `keyPress()`, `keyDown()` and `keyUp()` throw `DriverException` for key codes below 0 or above 255 (#18).
+
+## [1.0.0] - 2025-11-08
+
+### Added
+
+- Run Mink sessions in a Playwright browser with `PlaywrightDriver` (#2).
