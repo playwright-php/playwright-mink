@@ -74,7 +74,8 @@ $driver = new PlaywrightDriver(
 );
 ```
 
-`launchOptions` supports `slowMo`, `args`, `executablePath` and `channel`.
+`launchOptions` takes the options of Playwright's `browserType.launch()`, such
+as `slowMo`, `args`, `env` or `ignoreDefaultArgs`, and passes them unchanged.
 Use `executablePath` to launch a browser installed by the system package manager.
 
 ```php

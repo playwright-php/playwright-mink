@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Pass all `launchOptions` to Playwright unchanged, not only `slowMo`, `args`, `executablePath` and `channel` (#23).
+
 ## [1.1.0] - 2026-12-18
 
 ### Added
