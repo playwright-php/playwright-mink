@@ -96,27 +96,7 @@ final class PlaywrightDriver extends CoreDriver
                 default => $this->client->chromium(),
             };
 
-            $builder = $browserType->withHeadless($this->headless);
-
-            if (isset($this->launchOptions['slowMo']) && is_int($this->launchOptions['slowMo'])) {
-                $builder = $builder->withSlowMo($this->launchOptions['slowMo']);
-            }
-
-            if (isset($this->launchOptions['args']) && is_array($this->launchOptions['args'])) {
-                /** @var array<int, string> $args */
-                $args = array_values(array_filter($this->launchOptions['args'], 'is_string'));
-                $builder = $builder->withArgs($args);
-            }
-
-            if (isset($this->launchOptions['executablePath']) && is_string($this->launchOptions['executablePath'])) {
-                $builder = $builder->withExecutablePath($this->launchOptions['executablePath']);
-            }
-
-            if (isset($this->launchOptions['channel']) && is_string($this->launchOptions['channel'])) {
-                $builder = $builder->withChannel($this->launchOptions['channel']);
-            }
-
-            $this->browser = $this->connectOrLaunch($builder);
+            $this->browser = $this->connectOrLaunch($browserType->withHeadless($this->headless));
 
             $contextOptions = $this->buildContextOptions();
             $this->context = $this->browser->newContext($contextOptions);
@@ -162,7 +142,7 @@ final class PlaywrightDriver extends CoreDriver
             return $builder->connectOverCDP($cdpEndpoint, $options);
         }
 
-        return $builder->launch();
+        return $builder->launch($this->launchOptions);
     }
 
     public function isStarted(): bool
